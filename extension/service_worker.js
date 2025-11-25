@@ -61,6 +61,30 @@ chrome.commands.onCommand.addListener((cmd)=>{ if(cmd==='toggle-topmost') toggle
 
 chrome.runtime.onMessage.addListener((msg)=>{
   if(msg&&msg.type==='manual-toggle') toggle()
+  if(msg&&msg.type==='manual-set'){
+    chrome.runtime.sendNativeMessage('com.topmost.chrome_window',{command:'set'},(response)=>{
+      const err = chrome.runtime.lastError?.message
+      const s = response?.status
+      applyStatus(s, err)
+      setPluginStatus(s)
+      if (s === 'TOPMOST') {
+        chrome.storage.local.set({autoTopEnabled:true})
+      }
+      if (err) console.error(err)
+    })
+  }
+  if(msg&&msg.type==='manual-unset'){
+    chrome.runtime.sendNativeMessage('com.topmost.chrome_window',{command:'unset'},(response)=>{
+      const err = chrome.runtime.lastError?.message
+      const s = response?.status
+      applyStatus(s, err)
+      setPluginStatus(s)
+      if (s === 'NOTOPMOST') {
+        chrome.storage.local.set({autoTopEnabled:false})
+      }
+      if (err) console.error(err)
+    })
+  }
   if(msg&&msg.type==='apply-auto-switch'){
     const command = msg.on ? 'set' : 'unset'
     chrome.runtime.sendNativeMessage('com.topmost.chrome_window',{command},(response)=>{
@@ -69,4 +93,18 @@ chrome.runtime.onMessage.addListener((msg)=>{
       if (err) console.error(err)
     })
   }
+  if(msg&&msg.type==='pin-toggle'){
+    chrome.windows.getCurrent({},(win)=>{
+      chrome.storage.local.get(['pinned']).then(s=>{
+        const enable = !s.pinned
+        chrome.sidePanel.setOptions({ windowId: win.id, path: 'panel.html', enabled: enable }, ()=>{
+          if(enable) chrome.sidePanel.open({ windowId: win.id })
+          chrome.storage.local.set({ pinned: enable })
+        })
+      })
+    })
+  }
+})
+chrome.runtime.onInstalled.addListener(()=>{
+  chrome.sidePanel.setOptions({ path: 'panel.html', enabled: false })
 })

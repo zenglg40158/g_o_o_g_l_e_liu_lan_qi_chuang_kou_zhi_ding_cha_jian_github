@@ -57,7 +57,14 @@ function render(){
       more.style.display='none'
     }
     chrome.storage.local.get(['pluginStatus']).then(s2=>{
-      if(s2.pluginStatus) setStatus(s2.pluginStatus)
+      if(s2.pluginStatus){
+        setStatus(s2.pluginStatus)
+        const btn=document.getElementById('primary');
+        if(btn){
+          btn.textContent = s2.pluginStatus==='TOPMOST' ? '取消置顶' : '置顶'
+          btn.className = s2.pluginStatus==='TOPMOST' ? 'secondary' : ''
+        }
+      }
     })
   })
 }
@@ -68,8 +75,21 @@ document.getElementById('auto').addEventListener('change',e=>{
     toast(on?'已启用自动置顶':'已关闭自动置顶')
   })
 })
-document.getElementById('toggle').addEventListener('click',()=>{
-  chrome.runtime.sendMessage({type:'manual-toggle'})
+document.getElementById('primary').addEventListener('click',()=>{
+  chrome.storage.local.get(['pluginStatus']).then(s=>{
+    const cur=s.pluginStatus
+    if(cur==='TOPMOST'){
+      const btn=document.getElementById('primary');
+      if(btn){btn.textContent='置顶';btn.className=''}
+      chrome.runtime.sendMessage({type:'manual-unset'})
+      toast('请求取消置顶')
+    }else{
+      const btn=document.getElementById('primary');
+      if(btn){btn.textContent='取消置顶';btn.className='secondary'}
+      chrome.runtime.sendMessage({type:'manual-set'})
+      toast('请求置顶')
+    }
+  })
 })
 document.getElementById('add').addEventListener('click',()=>{
   const d=document.getElementById('domain').value.trim()
@@ -101,8 +121,21 @@ chrome.tabs.onUpdated.addListener((tabId,changeInfo,tab)=>{if(tab&&tab.active&&c
 chrome.windows.onFocusChanged.addListener(()=>{updateSite()})
 chrome.storage.onChanged.addListener((changes, area)=>{
   if(area==='local' && changes.pluginStatus){
-    setStatus(changes.pluginStatus.newValue)
+    const s=changes.pluginStatus.newValue
+    setStatus(s)
+    const btn=document.getElementById('primary');
+    if(btn){
+      btn.textContent = s==='TOPMOST' ? '取消置顶' : '置顶'
+      btn.className = s==='TOPMOST' ? 'secondary' : ''
+    }
+  }
+  if(area==='local' && changes.autoTopEnabled){
+    const on = !!changes.autoTopEnabled.newValue
+    const el = document.getElementById('auto')
+    if(el){ el.checked = on }
+    toast(on?'已启用自动置顶':'已关闭自动置顶')
   }
 })
+//
 render()
 let showAll=false

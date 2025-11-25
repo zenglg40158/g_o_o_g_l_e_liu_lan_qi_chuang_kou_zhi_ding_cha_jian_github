@@ -1,0 +1,13 @@
+{
+  "name": "浏览器窗体置顶",
+  "description": "一键将当前浏览器窗体置顶或取消置顶。",
+  "version": "0.1.0",
+  "manifest_version": 3,
+  "permissions": ["nativeMessaging"],
+  "action": {
+    "default_title": "置顶/取消置顶"
+  },
+  "background": {
+    "service_worker": "service_worker.js"
+  }
+}

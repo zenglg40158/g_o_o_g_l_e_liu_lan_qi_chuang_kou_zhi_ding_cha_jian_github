@@ -1,0 +1,9 @@
+{
+  "name": "com.topmost.chrome_window",
+  "description": "Chrome 窗口置顶原生主机",
+  "path": "c:\\git_code\\google浏览器窗口置顶插件\\native\\bin\\Release\\net8.0\\TopMostHost.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://dkdeinpkanckjmaeknpkidhpaocaceje/"
+  ]
+}

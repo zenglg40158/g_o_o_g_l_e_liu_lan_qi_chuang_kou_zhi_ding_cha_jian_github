@@ -122,45 +122,30 @@ function setIconTheme(isTop){
   function draw(size){
     const c=new OffscreenCanvas(size,size)
     const ctx=c.getContext('2d')
-    const r=size/8
-    ctx.fillStyle='#0e1420'
+    ctx.fillStyle='#0b1320'
     ctx.fillRect(0,0,size,size)
-    ctx.fillStyle='#121826'
-    ctx.strokeStyle='#1f2a3a'
-    ctx.lineWidth=Math.max(1,size/64*3)
+    const color = isTop ? '#00c853' : '#ff3b30'
+    ctx.fillStyle=color
+    const r=size*0.38
     ctx.beginPath()
-    const x= size*0.156, y=size*0.234, w=size*0.688, h=size*0.531
-    const rr=size*0.094
-    ctx.moveTo(x+rr,y)
-    ctx.arcTo(x+w,y,x+w,y+h,rr)
-    ctx.arcTo(x+w,y+h,x,y+h,rr)
-    ctx.arcTo(x,y+h,x,y,rr)
-    ctx.arcTo(x,y,x+w,y,rr)
-    ctx.closePath()
+    ctx.arc(size/2,size/2,r,0,Math.PI*2)
     ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle=isTop?'#28a745':'#6c757d'
+    ctx.strokeStyle='#ffffff'
+    ctx.lineCap='round'
+    ctx.lineJoin='round'
+    ctx.lineWidth=Math.max(2,size*0.14)
     ctx.beginPath()
-    const tbH=size*0.125
-    ctx.moveTo(x+rr,y)
-    ctx.arcTo(x+w,y,x+w,y+tbH,rr)
-    ctx.arcTo(x+w,y+tbH,x,y+tbH,rr)
-    ctx.arcTo(x,y+tbH,x,y,rr)
-    ctx.arcTo(x,y,x+w,y,rr)
-    ctx.closePath()
-    ctx.fill()
-    ctx.strokeStyle='#cde2ff'
-    ctx.lineWidth=Math.max(1,size/64*6)
-    ctx.beginPath()
-    ctx.moveTo(size*0.5,size*0.265)
-    ctx.lineTo(size*0.61,size*0.156)
-    ctx.lineTo(size*0.72,size*0.265)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(size*0.61,size*0.172)
-    ctx.lineTo(size*0.61,size*0.422)
+    ctx.moveTo(size*0.52,size*0.62)
+    ctx.lineTo(size*0.52,size*0.36)
+    ctx.moveTo(size*0.39,size*0.48)
+    ctx.lineTo(size*0.52,size*0.36)
+    ctx.lineTo(size*0.65,size*0.48)
     ctx.stroke()
     return ctx.getImageData(0,0,size,size)
   }
   chrome.action.setIcon({imageData:{16:draw(16),32:draw(32)}})
 }
+
+chrome.storage.local.get(['pluginStatus']).then(s=>{
+  try{ setIconTheme(s.pluginStatus==='TOPMOST') }catch(e){ console.warn('icon set failed', e) }
+})

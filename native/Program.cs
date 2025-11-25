@@ -87,7 +87,7 @@ namespace TopMostHost
                                 "git_code", "google浏览器窗口置顶插件", "native", "com.topmost.chrome_window.json");
                         if (!File.Exists(manifestPath))
                         {
-                            var repoDefault = "c:\\git_code\\google浏览器窗口置顶插件\\native\\com.topmost.chrome_window.json";
+                            var repoDefault = Path.Combine(AppContext.BaseDirectory, "com.topmost.chrome_window.json");
                             manifestPath = repoDefault;
                         }
                     }

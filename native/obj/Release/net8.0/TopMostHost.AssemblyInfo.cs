@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TopMostHost")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+caee39fb86380ab4d68c00a5899407a8e410aba1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dc8f0659129e1ef576e5bdbb8d74b36d81aed505")]
 [assembly: System.Reflection.AssemblyProductAttribute("TopMostHost")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TopMostHost")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

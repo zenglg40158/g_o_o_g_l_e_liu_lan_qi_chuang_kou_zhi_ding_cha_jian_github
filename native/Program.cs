@@ -21,6 +21,9 @@ namespace TopMostHost
         static extern int GetWindowLong(IntPtr hWnd, int nIndex);
 
         [DllImport("user32.dll")]
+        static extern IntPtr GetAncestor(IntPtr hWnd, uint gaFlags);
+
+        [DllImport("user32.dll")]
         static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
         static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
@@ -29,6 +32,9 @@ namespace TopMostHost
         const int WS_EX_TOPMOST = 0x00000008;
         const uint SWP_NOMOVE = 0x0001;
         const uint SWP_NOSIZE = 0x0002;
+        const uint SWP_NOACTIVATE = 0x0010;
+        const uint GA_ROOT = 2;
+        const uint GA_ROOTOWNER = 3;
 
         static void Main(string[] args)
         {
@@ -140,6 +146,11 @@ namespace TopMostHost
             var status = "UNKNOWN";
             if (hwnd != IntPtr.Zero)
             {
+                var rootOwner = GetAncestor(hwnd, GA_ROOTOWNER);
+                if (rootOwner != IntPtr.Zero) hwnd = rootOwner; else {
+                    var root = GetAncestor(hwnd, GA_ROOT);
+                    if (root != IntPtr.Zero) hwnd = root;
+                }
                 GetWindowThreadProcessId(hwnd, out var pid);
                 try
                 {
@@ -160,24 +171,24 @@ namespace TopMostHost
                 var isTop = (ex & WS_EX_TOPMOST) != 0;
                 if (string.Equals(command, "set", StringComparison.OrdinalIgnoreCase))
                 {
-                    SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+                    SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                     status = "TOPMOST";
                 }
                 else if (string.Equals(command, "unset", StringComparison.OrdinalIgnoreCase))
                 {
-                    SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+                    SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                     status = "NOTOPMOST";
                 }
                 else
                 {
                     if (isTop)
                     {
-                        SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+                        SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                         status = "NOTOPMOST";
                     }
                     else
                     {
-                        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+                        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                         status = "TOPMOST";
                     }
                 }

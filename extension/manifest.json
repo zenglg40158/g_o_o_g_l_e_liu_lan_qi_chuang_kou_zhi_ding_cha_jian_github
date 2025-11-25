@@ -3,11 +3,25 @@
   "description": "一键将当前浏览器窗体置顶或取消置顶。",
   "version": "0.1.0",
   "manifest_version": 3,
-  "permissions": ["nativeMessaging"],
+  "permissions": ["nativeMessaging", "storage"],
   "action": {
-    "default_title": "置顶/取消置顶"
+    "default_title": "置顶/取消置顶",
+    "default_popup": "popup.html"
   },
   "background": {
     "service_worker": "service_worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-topmost": {
+      "suggested_key": { "default": "Alt+Shift+T" },
+      "description": "切换窗口置顶"
+    }
   }
 }

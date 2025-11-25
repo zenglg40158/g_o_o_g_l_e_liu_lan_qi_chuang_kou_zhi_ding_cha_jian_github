@@ -4,6 +4,8 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Win32;
 
 namespace TopMostHost
 {
@@ -45,6 +47,8 @@ namespace TopMostHost
             }
             var payload = Encoding.UTF8.GetString(data);
             string command = "toggle";
+            string extensionId = "";
+            string manifestPathArg = "";
             try
             {
                 using var doc = JsonDocument.Parse(payload);
@@ -52,8 +56,85 @@ namespace TopMostHost
                 {
                     command = cmdProp.GetString() ?? "toggle";
                 }
+                if (doc.RootElement.TryGetProperty("extension_id", out var idProp))
+                {
+                    extensionId = idProp.GetString() ?? "";
+                }
+                if (doc.RootElement.TryGetProperty("manifest_path", out var mpProp))
+                {
+                    manifestPathArg = mpProp.GetString() ?? "";
+                }
             }
             catch { }
+
+            if (string.Equals(command, "setup", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    var regPath = "HKEY_CURRENT_USER\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.topmost.chrome_window";
+                    var manifestPath = manifestPathArg;
+                    if (string.IsNullOrWhiteSpace(manifestPath))
+                    {
+                        var regVal = Registry.GetValue(regPath, null, null) as string;
+                        manifestPath = !string.IsNullOrWhiteSpace(regVal) ? regVal :
+                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                                "git_code", "google浏览器窗口置顶插件", "native", "com.topmost.chrome_window.json");
+                        if (!File.Exists(manifestPath))
+                        {
+                            var repoDefault = "c:\\git_code\\google浏览器窗口置顶插件\\native\\com.topmost.chrome_window.json";
+                            manifestPath = repoDefault;
+                        }
+                    }
+
+                    Registry.SetValue(regPath, null, manifestPath);
+
+                    if (!File.Exists(manifestPath))
+                    {
+                        WriteResponse(new { ok = false, status = "MANIFEST_NOT_FOUND", manifestPath });
+                        return;
+                    }
+
+                    var json = File.ReadAllText(manifestPath, Encoding.UTF8);
+                    var node = JsonNode.Parse(json) as JsonObject;
+                    if (node == null)
+                    {
+                        WriteResponse(new { ok = false, status = "MANIFEST_PARSE_ERROR" });
+                        return;
+                    }
+
+                    var arr = node["allowed_origins"] as JsonArray;
+                    if (arr == null)
+                    {
+                        arr = new JsonArray();
+                        node["allowed_origins"] = arr;
+                    }
+                    var origin = "chrome-extension://" + (extensionId?.Trim() ?? "") + "/";
+                    if (!string.IsNullOrWhiteSpace(extensionId))
+                    {
+                        var exists = false;
+                        foreach (var item in arr)
+                        {
+                            if (string.Equals(item?.ToString(), origin, StringComparison.OrdinalIgnoreCase))
+                            {
+                                exists = true; break;
+                            }
+                        }
+                        if (!exists) arr.Add(origin);
+                    }
+
+                    var exeExpected = Path.Combine(AppContext.BaseDirectory, "TopMostHost.exe");
+                    node["path"] = exeExpected.Replace("\\", "\\\\");
+
+                    File.WriteAllText(manifestPath, node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), Encoding.UTF8);
+                    WriteResponse(new { ok = true, status = "SETUP_DONE", manifestPath, origin });
+                    return;
+                }
+                catch
+                {
+                    WriteResponse(new { ok = false, status = "SETUP_ERROR" });
+                    return;
+                }
+            }
 
             var hwnd = GetForegroundWindow();
             var status = "UNKNOWN";

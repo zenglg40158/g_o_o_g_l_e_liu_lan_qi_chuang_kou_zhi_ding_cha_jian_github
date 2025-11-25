@@ -15,11 +15,12 @@ async function updateSite(){
   const input=document.getElementById('domain')
   if(host) input.value=host
 }
-function toast(msg){
+function toast(msg,type){
   const el=document.getElementById('toast')
+  el.className = 'toast' + (type?(' '+type):'')
   el.textContent=msg
   el.style.display='block'
-  setTimeout(()=>{el.style.display='none'},1600)
+  setTimeout(()=>{el.style.display='none'},1500)
 }
 function setStatus(status){
   const el=document.getElementById('status')
@@ -72,7 +73,7 @@ document.getElementById('auto').addEventListener('change',e=>{
   const on=e.target.checked
   chrome.storage.local.set({autoTopEnabled:on}).then(()=>{
     chrome.runtime.sendMessage({type:'apply-auto-switch',on})
-    toast(on?'已启用自动置顶':'已关闭自动置顶')
+    toast(on?'已启用自动置顶':'已关闭自动置顶', on?'ok':'off')
   })
 })
 document.getElementById('primary').addEventListener('click',()=>{
@@ -82,12 +83,12 @@ document.getElementById('primary').addEventListener('click',()=>{
       const btn=document.getElementById('primary');
       if(btn){btn.textContent='置顶';btn.className=''}
       chrome.runtime.sendMessage({type:'manual-unset'})
-      toast('请求取消置顶')
+      toast('请求取消置顶','off')
     }else{
       const btn=document.getElementById('primary');
       if(btn){btn.textContent='取消置顶';btn.className='secondary'}
       chrome.runtime.sendMessage({type:'manual-set'})
-      toast('请求置顶')
+      toast('请求置顶','ok')
     }
   })
 })
@@ -100,12 +101,12 @@ document.getElementById('add').addEventListener('click',()=>{
     chrome.storage.local.set({whitelist:wl}).then(()=>{
       document.getElementById('domain').value=''
       render()
-      toast('已加入白名单')
+      toast('已加入白名单','ok')
     })
   })
 })
 document.getElementById('clear').addEventListener('click',()=>{
-  chrome.storage.local.set({whitelist:[]}).then(()=>{render();toast('已清空白名单')})
+  chrome.storage.local.set({whitelist:[]}).then(()=>{render();toast('已清空白名单','off')})
 })
 document.getElementById('more').addEventListener('click',()=>{showAll=!showAll;render()})
 document.getElementById('setup').addEventListener('click',()=>{
@@ -133,7 +134,7 @@ chrome.storage.onChanged.addListener((changes, area)=>{
     const on = !!changes.autoTopEnabled.newValue
     const el = document.getElementById('auto')
     if(el){ el.checked = on }
-    toast(on?'已启用自动置顶':'已关闭自动置顶')
+    toast(on?'已启用自动置顶':'已关闭自动置顶', on?'ok':'off')
   }
 })
 //

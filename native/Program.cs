@@ -169,27 +169,36 @@ namespace TopMostHost
 
                 var ex = GetWindowLong(hwnd, GWL_EXSTYLE);
                 var isTop = (ex & WS_EX_TOPMOST) != 0;
-                if (string.Equals(command, "set", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(command, "query", StringComparison.OrdinalIgnoreCase))
+                {
+                    ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+                    status = (ex & WS_EX_TOPMOST) != 0 ? "TOPMOST" : "NOTOPMOST";
+                }
+                else if (string.Equals(command, "set", StringComparison.OrdinalIgnoreCase))
                 {
                     SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                    status = "TOPMOST";
+                    ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+                    status = (ex & WS_EX_TOPMOST) != 0 ? "TOPMOST" : "NOTOPMOST";
                 }
                 else if (string.Equals(command, "unset", StringComparison.OrdinalIgnoreCase))
                 {
                     SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                    status = "NOTOPMOST";
+                    ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+                    status = (ex & WS_EX_TOPMOST) != 0 ? "TOPMOST" : "NOTOPMOST";
                 }
                 else
                 {
                     if (isTop)
                     {
                         SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                        status = "NOTOPMOST";
+                        ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+                        status = (ex & WS_EX_TOPMOST) != 0 ? "TOPMOST" : "NOTOPMOST";
                     }
                     else
                     {
                         SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                        status = "TOPMOST";
+                        ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+                        status = (ex & WS_EX_TOPMOST) != 0 ? "TOPMOST" : "NOTOPMOST";
                     }
                 }
                 WriteResponse(new { ok = true, status });

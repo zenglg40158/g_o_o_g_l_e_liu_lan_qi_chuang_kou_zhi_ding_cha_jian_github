@@ -1,17 +1,20 @@
 function applyStatus(status, err){
   const s = status || (err ? 'ERROR' : 'UNKNOWN')
-  let text = ''
-  if (s === 'TOPMOST') text = 'TOP'
-  else if (s === 'NOTOPMOST') text = 'OFF'
-  else if (s === 'NOT_CHROME') text = 'NC'
-  else if (s === 'NO_WINDOW') text = 'NW'
-  else if (s === 'PROCESS_ERROR') text = 'PE'
-  else if (err) text = 'ERR'
-  else text = ''
-  chrome.action.setBadgeText({ text })
-  chrome.action.setBadgeBackgroundColor({ color: s === 'TOPMOST' ? '#28a745' : '#6c757d' })
-  chrome.storage.local.set({lastStatus:s})
-  setIconTheme(s === 'TOPMOST')
+  chrome.storage.local.get(['pluginStatus']).then(st=>{
+    const eff = (s === 'NOT_CHROME' && (st.pluginStatus === 'TOPMOST' || st.pluginStatus === 'NOTOPMOST')) ? st.pluginStatus : s
+    let text = ''
+    if (eff === 'TOPMOST') text = 'TOP'
+    else if (eff === 'NOTOPMOST') text = 'OFF'
+    else if (eff === 'NO_WINDOW') text = 'NW'
+    else if (eff === 'PROCESS_ERROR') text = 'PE'
+    else if (err) text = 'ERR'
+    else if (eff === 'NOT_CHROME') text = 'NC'
+    else text = ''
+    chrome.action.setBadgeText({ text })
+    chrome.action.setBadgeBackgroundColor({ color: eff === 'TOPMOST' ? '#28a745' : '#6c757d' })
+    chrome.storage.local.set({lastStatus:eff})
+    setIconTheme(eff === 'TOPMOST')
+  })
 }
 
 function setPluginStatus(status){
@@ -106,6 +109,15 @@ chrome.runtime.onMessage.addListener((msg)=>{
     })
   }
 })
+function syncStatus(){
+  chrome.runtime.sendNativeMessage('com.topmost.chrome_window',{command:'query'},(response)=>{
+    const err = chrome.runtime.lastError?.message
+    applyStatus(response?.status, err)
+  })
+}
+chrome.tabs.onActivated.addListener(()=>{syncStatus()})
+chrome.tabs.onUpdated.addListener((tabId,info,tab)=>{ if(info&&info.status==='complete') syncStatus() })
+chrome.windows.onFocusChanged.addListener(()=>{ syncStatus() })
 chrome.runtime.onInstalled.addListener(()=>{
   chrome.sidePanel.setOptions({ path: 'panel.html', enabled: false })
   chrome.storage.local.get(['pluginStatus']).then(s=>{

@@ -1,9 +1,9 @@
-﻿{
+{
   "name": "com.topmost.chrome_window",
-  "description": "Chrome \u7A97\u53E3\u7F6E\u9876\u539F\u751F\u4E3B\u673A",
-  "path": "D:\\\\git_code\\\\g_o_o_g_l_e_liu_lan_qi_chuang_kou_zhi_ding_cha_jian\\\\native\\\\bin\\\\Release\\\\net8.0\\\\TopMostHost.exe",
+  "description": "Chrome 窗口置顶原生主机",
+  "path": "e:\\gitcode\\g_o_o_g_l_e_liu_lan_qi_chuang_kou_zhi_ding_cha_jian\\native\\bin\\Release\\net8.0\\TopMostHost.exe",
   "type": "stdio",
   "allowed_origins": [
-    "chrome-extension://jgcohinihdphlaokkiepjifcmojppelp/"
+    "chrome-extension://hfagkolncahmnacbdciehnpnbfmikeba/"
   ]
 }
